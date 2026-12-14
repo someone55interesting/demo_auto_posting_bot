@@ -1,3 +1,4 @@
+import os
 import asyncio
 from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message
@@ -11,7 +12,7 @@ from handlers.settings_demo import register_settings_demo
 from handlers.info import register_info
 from utils.anti_pirate import check_owner
 
-TOKEN = "8513624083:AAFBHdvgkT2GPc0XJgmyoIPsbQd8pRlT6dE"
+TOKEN = os.environ["BOT_TOKEN"]
 OWNER_ID = 5134857973 # ← твой Telegram ID. Без него никто не сможет украсть бота.
 
 bot = Bot(TOKEN, parse_mode=ParseMode.HTML)

@@ -1,11 +1,14 @@
 import os
-import asyncio
-from fastapi import FastAPI, Request
+from secrets import compare_digest
+from fastapi import FastAPI, HTTPException, Request
 from aiogram import Bot, Dispatcher
 from aiogram.types import Update
 from aiogram.enums import ParseMode
 
-TOKEN = os.getenv("BOT_TOKEN")
+TOKEN = os.environ["BOT_TOKEN"]
+WEBHOOK_SECRET = os.environ["TELEGRAM_WEBHOOK_SECRET"]
+if not WEBHOOK_SECRET:
+    raise RuntimeError("TELEGRAM_WEBHOOK_SECRET must be set")
 
 bot = Bot(token=TOKEN, parse_mode=ParseMode.HTML)
 dp = Dispatcher()
@@ -36,6 +39,9 @@ async def health():
 
 @app.post("/")
 async def webhook(request: Request):
+    supplied = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not compare_digest(supplied.encode(), WEBHOOK_SECRET.encode()):
+        raise HTTPException(status_code=403, detail="Invalid webhook secret")
     data = await request.json()
     update = Update(**data)
     await dp.feed_update(bot, update)
